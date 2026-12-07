@@ -50,6 +50,7 @@ public class Purchase {
     private Double cgstAmount = 0.0;
     private Double sgstAmount = 0.0;
     private Double igstAmount = 0.0;
+    private Double transportCharges = 0.0;
     private Double totalAmount = 0.0;
 
     @Column(nullable = false)
