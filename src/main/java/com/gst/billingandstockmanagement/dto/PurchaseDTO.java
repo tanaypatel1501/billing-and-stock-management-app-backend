@@ -31,6 +31,7 @@ public class PurchaseDTO {
     private Double cgstAmount;
     private Double sgstAmount;
     private Double igstAmount;
+    private Double transportCharges;
     private Double totalAmount;
 
     private boolean reverted;

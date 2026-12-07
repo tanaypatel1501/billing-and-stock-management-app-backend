@@ -205,11 +205,17 @@ public class PurchaseServiceImpl implements PurchaseService {
         double cgstR = round2(cgst);
         double sgstR = round2(sgst);
         double igstR = round2(igst);
+        double transport = dto.getTransportCharges() != null ? round2(dto.getTransportCharges()) : 0.0;
+        if (transport < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Transport charges cannot be negative");
+        }
+        double grandTotal = round2(taxableR + cgstR + sgstR + igstR + transport);
         savedPurchase.setTaxableAmount(taxableR);
         savedPurchase.setCgstAmount(cgstR);
         savedPurchase.setSgstAmount(sgstR);
         savedPurchase.setIgstAmount(igstR);
-        savedPurchase.setTotalAmount(round2(taxableR + cgstR + sgstR + igstR));
+        savedPurchase.setTransportCharges(transport);
+        savedPurchase.setTotalAmount(grandTotal);
         purchaseRepository.save(savedPurchase);
 
         // "Already paid": the payment is written in this same transaction, so a bad payment rolls back the purchase too
@@ -330,6 +336,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         dto.setCgstAmount(p.getCgstAmount());
         dto.setSgstAmount(p.getSgstAmount());
         dto.setIgstAmount(p.getIgstAmount());
+        dto.setTransportCharges(p.getTransportCharges());
         dto.setTotalAmount(p.getTotalAmount());
         dto.setReverted(p.isReverted());
         dto.setCreatedAt(p.getCreatedAt());
