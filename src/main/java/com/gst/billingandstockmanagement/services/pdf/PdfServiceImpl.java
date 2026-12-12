@@ -77,6 +77,7 @@ public class PdfServiceImpl implements PdfService {
     private static final double T2_TABLE_HEADER_MM = 8.0;
     private static final double T2_ROW_MM = 7.0;
     private static final double T2_FOOTER_MM = 45.0;
+    private static final double T2_PHONE_ROW_MM = 4.0;
 
     // ── In-memory logo cache: avoids hitting S3 on every single PDF render.
     private static final Duration LOGO_CACHE_TTL = Duration.ofMinutes(30);
@@ -140,9 +141,10 @@ public class PdfServiceImpl implements PdfService {
                 : "invoice-template-2";
 
         int itemCount = bill.getBillItems() != null ? bill.getBillItems().size() : 0;
+        double phoneRowMm = bill.getPhoneNo() != null ? T2_PHONE_ROW_MM : 0.0;
         int fillerRowCount = "invoice-template".equals(templateName)
                 ? computeFillerRows(itemCount, T1_TOTAL_CONTENT_MM, T1_TITLE_MM + T1_TOP_SECTION_MM, T1_TABLE_HEADER_MM, T1_ROW_MM, T1_FOOTER_MM)
-                : computeFillerRows(itemCount, T2_TOTAL_CONTENT_MM, T2_HEADER_STACK_MM, T2_TABLE_HEADER_MM, T2_ROW_MM, T2_FOOTER_MM);
+                : computeFillerRows(itemCount, T2_TOTAL_CONTENT_MM, T2_HEADER_STACK_MM + phoneRowMm, T2_TABLE_HEADER_MM, T2_ROW_MM, T2_FOOTER_MM);
 
         double rowMm = "invoice-template".equals(templateName) ? T1_ROW_MM : T2_ROW_MM;
         context.setVariable("fillerRows", fillerRowCount > 0

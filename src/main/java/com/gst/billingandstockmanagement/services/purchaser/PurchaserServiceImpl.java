@@ -6,6 +6,7 @@ import com.gst.billingandstockmanagement.entities.User;
 import com.gst.billingandstockmanagement.repository.BillRepository;
 import com.gst.billingandstockmanagement.repository.PurchaserRepository;
 import com.gst.billingandstockmanagement.repository.UserRepository;
+import com.gst.billingandstockmanagement.utils.PhoneUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -55,6 +56,7 @@ public class PurchaserServiceImpl implements PurchaserService {
         purchaser.setDl1(dto.getDl1());
         purchaser.setDl2(dto.getDl2());
         purchaser.setGstin(dto.getGstin());
+        purchaser.setPhoneNo(PhoneUtils.normalize(dto.getPhoneNo()));
 
         Purchaser saved = purchaserRepository.save(purchaser);
         return toDTO(saved);
@@ -103,6 +105,7 @@ public class PurchaserServiceImpl implements PurchaserService {
         dto.setDl1(p.getDl1());
         dto.setDl2(p.getDl2());
         dto.setGstin(p.getGstin());
+        dto.setPhoneNo(p.getPhoneNo());
         return dto;
     }
 }

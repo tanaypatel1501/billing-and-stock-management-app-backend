@@ -8,6 +8,7 @@ import com.gst.billingandstockmanagement.dto.BillDTO;
 import com.gst.billingandstockmanagement.dto.BillItemsDTO;
 import com.gst.billingandstockmanagement.dto.SearchRequest;
 import com.gst.billingandstockmanagement.utils.PaginationUtils;
+import com.gst.billingandstockmanagement.utils.PhoneUtils;
 import com.gst.billingandstockmanagement.specifications.SpecificationBuilder;
 
 import java.time.LocalDate;
@@ -94,6 +95,7 @@ public class BillServiceImpl implements BillService {
         billDTO.setDl1(bill.getDl1());
         billDTO.setDl2(bill.getDl2());
         billDTO.setGstin(bill.getGstin());
+        billDTO.setPhoneNo(bill.getPhoneNo());
         billDTO.setInvoiceDate(bill.getInvoiceDate());
         billDTO.setTotalAmount(bill.getTotalAmount());
         billDTO.setPaid(bill.isPaid());
@@ -221,6 +223,7 @@ public class BillServiceImpl implements BillService {
         bill.setDl1(billDTO.getDl1());
         bill.setDl2(billDTO.getDl2());
         bill.setGstin(billDTO.getGstin());
+        bill.setPhoneNo(PhoneUtils.normalize(billDTO.getPhoneNo()));
         bill.setInvoiceDate(billDTO.getInvoiceDate());
         bill.setPaid(false);
         if (billDTO.getPurchaserId() != null) {

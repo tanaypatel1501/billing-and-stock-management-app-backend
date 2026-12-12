@@ -385,7 +385,12 @@
                         <span class="info-label empty">DL No.:</span>
                         <span th:text="${bill.dl2}"></span>
                     </div>
-                    <div class="info-cell"></div>
+                    <div class="info-cell">
+                        <th:block th:if="${bill.phoneNo != null and !bill.phoneNo.isEmpty()}">
+                            <span class="info-label">Ph. No.: </span>
+                            <span th:text="${bill.phoneNo}"></span>
+                        </th:block>
+                    </div>
                 </div>
                 <div class="info-row">
                     <div class="info-cell">

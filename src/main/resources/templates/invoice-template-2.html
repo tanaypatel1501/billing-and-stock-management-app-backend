@@ -442,6 +442,10 @@
                 <div class="party-detail-label" th:text="${purchaserIdLabel + ':'}"></div>
                 <div class="party-detail-value" th:text="${purchaserIdValue}"></div>
             </div>
+            <div class="party-detail-row" th:if="${bill.phoneNo != null and !bill.phoneNo.isEmpty()}">
+                <div class="party-detail-label">Phone:</div>
+                <div class="party-detail-value" th:text="${bill.phoneNo}"></div>
+            </div>
         </div>
     </div>
 
