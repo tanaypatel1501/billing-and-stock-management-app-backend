@@ -33,6 +33,7 @@ public class Bill {
 	private String dl1;
 	private String dl2;
 	private String gstin;
+	private String phoneNo;
 	private LocalDate invoiceDate;
 
 	private Double totalAmount;
