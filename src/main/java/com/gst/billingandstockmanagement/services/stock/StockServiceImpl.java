@@ -78,7 +78,7 @@ public class StockServiceImpl implements StockService {
     public StockDTO addStock(StockDTO stockDTO) {
         User user = userRepository.findById(stockDTO.getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
-        Product product = productRepository.findById(stockDTO.getProductId())
+        Product product = productRepository.findByIdForUpdate(stockDTO.getProductId())
                 .orElseThrow(() -> new RuntimeException("Product not found"));
 
         Double costRate = stockDTO.getCostRate();
@@ -86,10 +86,20 @@ public class StockServiceImpl implements StockService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cost per unit cannot be negative");
         }
 
-        Stock existingStock = stockRepository
-                .findByUserAndProductAndBatchNoAndExpiryDateAndMrp(
+        List<Stock> matchingStocks = stockRepository
+                .findAllByUserAndProductAndBatchNoAndExpiryDateAndMrp(
                         user, product, stockDTO.getBatchNo(), stockDTO.getExpiryDate(), stockDTO.getMrp()
-                ).orElse(null);
+                );
+
+        if (matchingStocks.size() > 1) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Duplicate stock batches detected for product " + product.getId()
+                            + " and batch " + stockDTO.getBatchNo() + ". Resolve duplicates before retrying."
+            );
+        }
+
+        Stock existingStock = matchingStocks.isEmpty() ? null : matchingStocks.get(0);
 
         Stock savedStock;
         if (existingStock != null) {
@@ -141,7 +151,7 @@ public class StockServiceImpl implements StockService {
             throw new RuntimeException("Unauthorized stock update");
         }
 
-        Product product = productRepository.findById(stockDTO.getProductId())
+        Product product = productRepository.findByIdForUpdate(stockDTO.getProductId())
                 .orElseThrow(() -> new RuntimeException("Product not found"));
 
         stock.setProduct(product);
