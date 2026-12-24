@@ -29,6 +29,10 @@ public interface StockRepository extends JpaRepository<Stock, Long>, JpaSpecific
 			User user, Product product, String batchNo, LocalDate expiryDate, Double mrp
 	);
 
+	List<Stock> findAllByUserAndProductAndBatchNoAndExpiryDateAndMrp(
+			User user, Product product, String batchNo, LocalDate expiryDate, Double mrp
+	);
+
 	List<Stock> findByExpiryDateBetweenAndLastExpiryNotificationDateIsNull(LocalDate start, LocalDate end);
 
 	List<Stock> findByExpiryDateBeforeAndExpiredNotificationDateIsNull(LocalDate date);

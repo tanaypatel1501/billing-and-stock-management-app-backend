@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Service
 public class PurchaseServiceImpl implements PurchaseService {
@@ -79,6 +80,21 @@ public class PurchaseServiceImpl implements PurchaseService {
             throw conflict("A purchase with invoice no. " + invoiceNo + " from " + supplier.getName() + " already exists");
         }
 
+        // ---- lock distinct products in ascending ID order before stock lookup/creation ----
+        List<Long> lockedProductIds = dto.getPurchaseItems().stream()
+                .map(PurchaseItemsDTO::getProductId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .sorted()
+                .toList();
+
+        Map<Long, Product> lockedProducts = new HashMap<>();
+        for (Long lockedProductId : lockedProductIds) {
+            Product lockedProduct = productRepository.findByIdForUpdate(lockedProductId)
+                    .orElseThrow(() -> bad("Product not found"));
+            lockedProducts.put(lockedProductId, lockedProduct);
+        }
+
         // ---- create the purchase header ----
         Purchase purchase = new Purchase();
         purchase.setUser(user);
@@ -100,8 +116,10 @@ public class PurchaseServiceImpl implements PurchaseService {
             String where = "Item " + line + ": ";
 
             if (item.getProductId() == null) throw bad(where + "product is required");
-            Product product = productRepository.findById(item.getProductId())
-                    .orElseThrow(() -> bad(where + "product not found"));
+            Product product = lockedProducts.get(item.getProductId());
+            if (product == null) {
+                throw bad(where + "product not found");
+            }
 
             String batchNo = item.getBatchNo() == null ? "" : item.getBatchNo().trim();
             if (batchNo.isEmpty()) throw bad(where + "batch number is required");
@@ -136,9 +154,19 @@ public class PurchaseServiceImpl implements PurchaseService {
             }
 
             // ---- upsert the stock batch ----
-            Stock stock = stockRepository
-                    .findByUserAndProductAndBatchNoAndExpiryDateAndMrp(user, product, batchNo, item.getExpiryDate(), mrp)
-                    .orElse(null);
+            List<Stock> matchingStocks = stockRepository
+                    .findAllByUserAndProductAndBatchNoAndExpiryDateAndMrp(
+                            user, product, batchNo, item.getExpiryDate(), mrp);
+
+            if (matchingStocks.size() > 1) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.CONFLICT,
+                        "Duplicate stock batches detected for product " + product.getId()
+                                + " and batch " + batchNo + ". Resolve duplicates before retrying."
+                );
+            }
+
+            Stock stock = matchingStocks.isEmpty() ? null : matchingStocks.get(0);
 
             if (stock != null) {
                 // Lock the row so a concurrent bill can't read a stale quantity
