@@ -82,10 +82,10 @@ enum Msg {
         return args.length == 0 ? text : String.format(text, args);
     }
 
-    /** "purchaser" / "product" as it should read inside a sentence. */
+    /** "purchaser" / "supplier" / "product" as it should read inside a sentence. */
     static String kind(String kind, Lang lang) {
-        boolean purchaser = "purchaser".equals(kind);
-        if (lang == Lang.HINDI) return purchaser ? "खरीदार" : "प्रोडक्ट";
-        return purchaser ? "purchaser" : "product";
+        if ("purchaser".equals(kind)) return lang == Lang.HINDI ? "खरीदार" : "purchaser";
+        if ("supplier".equals(kind)) return lang == Lang.HINDI ? "सप्लायर" : "supplier";
+        return lang == Lang.HINDI ? "प्रोडक्ट" : "product";
     }
 }
