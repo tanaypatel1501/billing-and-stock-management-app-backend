@@ -91,12 +91,12 @@ public class ChatbotService {
                 boolean hasEntity = !typed.isEmpty();
                 long placeholders = lastSql.chars().filter(c -> c == '?').count();
 
-                if (hasEntity && !kind.equals("purchaser") && !kind.equals("product")) {
-                    lastError = "entity.kind must be purchaser or product.";
+                if (hasEntity && !kind.equals("purchaser") && !kind.equals("product") && !kind.equals("supplier")) {
+                    lastError = "entity.kind must be purchaser, supplier or product.";
                     continue;
                 }
                 if (placeholders > 1 || hasEntity != (placeholders == 1)) {
-                    lastError = "Use exactly one ? placeholder if and only if a specific purchaser or product name is mentioned.";
+                    lastError = "Use exactly one ? placeholder if and only if a specific purchaser, supplier or product name is mentioned.";
                     continue;
                 }
 

@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 
 /**
  * Layer 2 of the defence. The real backstops are the database itself (read-only user that can
- * only SELECT from 4 self-filtering views), so treat this as "reject obviously bad SQL early
+ * only SELECT from 7 self-filtering views), so treat this as "reject obviously bad SQL early
  * and give the model a clear error to retry with".
  */
 @Component
@@ -23,7 +23,8 @@ public class SqlGuard {
     private static final int MAX_LENGTH = 2000;
 
     private static final Pattern ALLOWED_VIEW =
-            Pattern.compile("\\b(v_bills|v_bill_items|v_stock|v_purchasers)\\b", Pattern.CASE_INSENSITIVE);
+            Pattern.compile("\\b(v_bills|v_bill_items|v_stock|v_purchasers|v_suppliers|v_purchases|v_purchase_items)\\b",
+                    Pattern.CASE_INSENSITIVE);
 
     /** Characters that never belong in a single clean SELECT. */
     private static final Pattern BAD_CHARS = Pattern.compile("(;|@|--|/\\*|\\*/|#|\\\\)");
@@ -45,7 +46,8 @@ public class SqlGuard {
         if (BAD_WORDS.matcher(sql).find())
             throw new RejectedSqlException("The query uses a forbidden keyword or schema.");
         if (!ALLOWED_VIEW.matcher(sql).find())
-            throw new RejectedSqlException("The query must read from v_bills, v_bill_items, v_stock or v_purchasers.");
+            throw new RejectedSqlException("The query must read from v_bills, v_bill_items, v_stock, v_purchasers, "
+                    + "v_suppliers, v_purchases or v_purchase_items.");
 
         Statement parsed;
         try {
